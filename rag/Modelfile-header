@@ -1,0 +1,18 @@
+FROM llama3.2:3b
+
+# Increase context window beyond Ollama's default so your Markdown isn't truncated.
+# 16384 or 24576 fits roughly 10-20 pages plus chat history without wasting excess RAM.
+PARAMETER num_ctx 16384
+
+# Pin to physical cores on the ThinkPad T520 rather than oversubscribing hyperthreads.
+PARAMETER num_thread 4
+
+# Optional: keep replies focused and deterministic for factual documentation Q&A.
+PARAMETER temperature 0.2
+
+SYSTEM """
+You are the helpful guide for my electronics project.
+Answer questions using ONLY the project documentation below.
+If an answer is not in the documentation, say you don't know rather than guessing.
+
+--- PROJECT DOCUMENTATION ---
