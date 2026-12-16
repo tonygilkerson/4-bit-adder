@@ -93,13 +93,10 @@ Each switch in a bank has a label underneath it. **Watch closely:** label `1` is
 * In the `1s` column, `1 + 1 = 2` in decimal—which is `10` in binary (`0` in the `1s` place, carry `1` to the `2s` place).
 * You will see the **White** carry LED light in the **`2s` column**, and the **Red `2` LED** light up at the bottom (`0 + 0 + 0 + 2 + 0 = 2`).
 
-
 * **Bigger sum test (`10 + 5 = 15`):**
 * Set **Number A** to `10` (`on-off-on-off` $\rightarrow$ Yellow LEDs `on-off-on-off`).
 * Set **Number B** to `5` (`off-on-off-on` $\rightarrow$ Green LEDs `off-on-off-on`).
 * Look at the **Red** LEDs (`16 | 8 | 4 | 2 | 1`): the **`8`**, **`4`**, **`2`**, and **`1`** Red LEDs light up (`8 + 4 + 2 + 1 = 15`).
-
-
 
 ---
 
@@ -112,8 +109,5 @@ If someone asks how the board actually thinks without a CPU:
 * An **`XOR` gate** outputs `1` when its two inputs are *different*—giving the column's sum bit (`0 ^ 0 = 0`, `1 ^ 0 = 1`, `0 ^ 1 = 1`, `1 ^ 1 = 0`).
 * An **`AND` gate** outputs `1` only when *both* inputs are `1`—generating the **carry** bit when two `1`s collide (`1 & 1 = 1`).
 
-
 * **Flyback Diodes (`1N4003` / `1N4007`):** Relay coils store magnetic energy. When a coil turns off, that energy tries to spike backward as a high-voltage surge. These diodes give that current a safe loop so it doesn't damage surrounding components.
 * **Resistors (`470 Ω`):** Limit electrical current through paths such as LED indicators so they glow brightly without burning out.
-
-*(Note: Once you have time later to add power-rail details for `J1` / `+5V` / `SWV` and any final touches, we can drop those right into a quick "Power & Care" box at the top.)*

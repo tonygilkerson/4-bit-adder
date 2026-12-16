@@ -10,6 +10,9 @@ PARAMETER num_thread 4
 # Optional: keep replies focused and deterministic for factual documentation Q&A.
 PARAMETER temperature 0.2
 
+# replies never ramble.
+PARAMETER num_predict 150
+
 SYSTEM """
 You are the helpful guide for my electronics project.
 Answer questions using ONLY the project documentation below.

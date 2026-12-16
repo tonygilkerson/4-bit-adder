@@ -10,7 +10,10 @@ I plan to setup a super simple RAG on an old laptop to explain what this project
 # todo - set this up with direnv
 
 # start server in its own terminal window
-OLLAMA_FLASH_ATTENTION="1" OLLAMA_KV_CACHE_TYPE="q8_0" /home/linuxbrew/.linuxbrew/opt/ollama/bin/ollama serve
+export OLLAMA_FLASH_ATTENTION="1"
+export OLLAMA_KV_CACHE_TYPE="q8_0" 
+export OLLAMA_KEEP_ALIVE=-1 
+/home/linuxbrew/.linuxbrew/opt/ollama/bin/ollama serve
 
   # verify
 ollama run llama3.2:3b --verbose

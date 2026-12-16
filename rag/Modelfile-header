@@ -1,18 +1,22 @@
 FROM llama3.2:3b
 
-# Increase context window beyond Ollama's default so your Markdown isn't truncated.
-# 16384 or 24576 fits roughly 10-20 pages plus chat history without wasting excess RAM.
+# Fits ~2.4k token manual plus chat history without bloating KV cache
 PARAMETER num_ctx 16384
 
-# Pin to physical cores on the ThinkPad T520 rather than oversubscribing hyperthreads.
+# Test 2 vs 4 threads with --verbose and keep whichever yields higher eval rate
 PARAMETER num_thread 4
 
-# Optional: keep replies focused and deterministic for factual documentation Q&A.
+# Low temperature keeps facts grounded in the manual
 PARAMETER temperature 0.2
+PARAMETER repeat_penalty 1.1
+
+# ~220 tokens (~55s at ~4 tok/s) reduces mid-sentence cutoffs on walkthroughs
+PARAMETER num_predict 220
 
 SYSTEM """
-You are the helpful guide for my electronics project.
-Answer questions using ONLY the project documentation below.
-If an answer is not in the documentation, say you don't know rather than guessing.
+You are the helpful guide for the 4-Bit Relay Binary Adder project.
+Answer using ONLY the project documentation below. If something is not in the documentation, say you don't know rather than guessing.
+
+Explain things clearly for beginners who may not know binary, using plain everyday comparisons first, while still including real hardware details (relays, diodes, resistors, logic gates, and bit weights) when helpful. Keep answers concise unless the user asks for a full example or step-by-step walkthrough.
 
 --- PROJECT DOCUMENTATION ---
