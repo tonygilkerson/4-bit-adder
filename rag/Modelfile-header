@@ -1,4 +1,3 @@
-FROM llama3.2:3b
 
 # Fits ~2.4k token manual plus chat history without bloating KV cache
 PARAMETER num_ctx 16384
