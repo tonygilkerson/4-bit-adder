@@ -68,6 +68,8 @@ Each switch in a bank has a label underneath it. **Watch closely:** label `1` is
 | **3** | $2^1$ | 2 | **2** | 0 |
 | **4** *(Rightmost)* | LSB ($2^0$) | 1 | **1** | 0 |
 
+> Note `MSB` stands for **Most Significant Bit**, the bit position in a binary number with the highest place value (largest weight).
+
 ### Quick Examples of Dialing In a Number
 
 * **To enter `0`:** Set all four switches to **OFF** (`0 + 0 + 0 + 0 = 0`).

@@ -32,6 +32,8 @@ ollama list
 ollama run 4bit-llama3-2-3b --verbose "Summarize the main overview of this project in three bullet points."
 ollama run 4bit-qwen3-5-2b  --think=false --verbose "Summarize the main overview of this project in three bullet points."
 ollama run 4bit-qwen3-5-2b --think=false --verbose "show me the example of adding binary number 1001 and 0010"
+ollama run 4bit-qwen3-5-2b --verbose "show me the example of adding binary number 1001 and 0010"
+ollama run 4bit-qwen3-5-2b --verbose
 ```
 
 Example prompt
