@@ -7,7 +7,7 @@ PARAMETER num_thread 4
 
 # Low temperature keeps facts grounded in the manual
 PARAMETER temperature 0.2
-PARAMETER repeat_penalty 1.1
+PARAMETER repeat_penalty 1.15
 
 ## ~220 tokens (~55s at ~4 tok/s) reduces mid-sentence cutoffs on walkthroughs
 #PARAMETER num_predict 220
