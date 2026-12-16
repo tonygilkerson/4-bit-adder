@@ -9,8 +9,8 @@ PARAMETER num_thread 4
 PARAMETER temperature 0.2
 PARAMETER repeat_penalty 1.1
 
-# ~220 tokens (~55s at ~4 tok/s) reduces mid-sentence cutoffs on walkthroughs
-PARAMETER num_predict 220
+## ~220 tokens (~55s at ~4 tok/s) reduces mid-sentence cutoffs on walkthroughs
+#PARAMETER num_predict 220
 
 SYSTEM """
 You are the helpful guide for the 4-Bit Relay Binary Adder project.

@@ -19,19 +19,19 @@ export OLLAMA_KV_CACHE_TYPE="q8_0"
 export OLLAMA_KEEP_ALIVE=-1 
 /home/linuxbrew/.linuxbrew/opt/ollama/bin/ollama serve
 
-# verify
-ollama run llama3.2:3b --verbose
-ollama run llama3.2:3b --verbose
 ```
 
 ### take 2
 
 ```sh
-ollama create 4bit-instructor -f rag/Modelfile
+ollama create 4bit-llama3-2-3b -f rag/Modelfile.llama3.2-3b
+ollama create 4bit-qwen3-5-2b -f rag/Modelfile.qwen3.5-2b
 
 ollama list
 
-ollama run 4bit-instructor  --verbose "Summarize the main overview of this project in three bullet points."
+ollama run 4bit-llama3-2-3b --verbose "Summarize the main overview of this project in three bullet points."
+ollama run 4bit-qwen3-5-2b  --think=false --verbose "Summarize the main overview of this project in three bullet points."
+ollama run 4bit-qwen3-5-2b --think=false --verbose "show me the example of adding binary number 1001 and 0010"
 ```
 
 Example prompt
