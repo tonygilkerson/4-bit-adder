@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4-Bit Relay Binary Adder Guide</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Full-screen classroom background */
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #2b2623 url("bg.jpg") center center / cover no-repeat;
+  }
+
+  /* Chalkboard overlay positioned over the center-right chalkboard area */
+  .chalkboard {
+    position: absolute;
+    top: 13.5%;
+    left: 26%;
+    width: calc(68.5% - 10px);
+    height: 69%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(34, 38, 35, 0.90);
+    border-radius: 6px;
+    padding: 16px 20px 14px;
+    color: #f3f4f6;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+  }
+
+  #chat {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 6px;
+  }
+
+  /* Subtle dark scrollbar for the chalkboard */
+  #chat::-webkit-scrollbar { width: 6px; }
+  #chat::-webkit-scrollbar-track { background: transparent; }
+  #chat::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+  }
+
+  .msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    line-height: 1.45;
+    word-wrap: break-word;
+    font-size: 0.96rem;
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    white-space: pre-wrap;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .msg.assistant {
+    align-self: flex-start;
+    background: rgba(20, 24, 21, 0.65);
+    color: #f9fafb;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .msg.assistant p {
+    margin: 0 0 8px;
+    white-space: pre-wrap;
+  }
+
+  .msg.assistant p:last-child {
+    margin-bottom: 0;
+  }
+
+  .msg.assistant h1,
+  .msg.assistant h2,
+  .msg.assistant h3 {
+    margin: 10px 0 6px;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+
+  .msg.assistant h1:first-child,
+  .msg.assistant h2:first-child,
+  .msg.assistant h3:first-child {
+    margin-top: 0;
+  }
+
+  .msg.assistant ul {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+
+  .msg.assistant ul:last-child {
+    margin-bottom: 0;
+  }
+
+  .msg.assistant li {
+    margin: 3px 0;
+  }
+
+  .msg.assistant code {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.86em;
+  }
+
+  .msg.assistant pre {
+    background: rgba(0, 0, 0, 0.48);
+    color: #e5e7eb;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    margin: 8px 0;
+  }
+
+  .msg.assistant pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  /* Input bar anchored at the bottom of the chalkboard */
+  form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  input[type="text"] {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(20, 24, 21, 0.85);
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  input[type="text"]::placeholder {
+    color: rgba(243, 244, 246, 0.55);
+  }
+
+  button[type="submit"] {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Mobile fallback so phones can still read and type comfortably */
+  @media (max-width: 720px) {
+    .chalkboard {
+      top: 6%;
+      left: 4%;
+      width: 92%;
+      height: 88%;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="chalkboard">
+      <div id="chat"></div>
+      <form id="form">
+        <input id="input" type="text" placeholder="Ask a question..." autocomplete="off" />
+        <button id="send" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+const API_URL = "/v1/chat/completions"; // Proxied by nginx to your local LLM
+const MODEL_NAME = "local-model";
+
+const SYSTEM_PROMPT = `You are a warm, approachable guide for the 4-Bit Relay Binary Adder project, helping friends and family explore how it works.
+
+Guidelines:
+- If the user doesn't ask about the project, respond naturally and briefly to greetings or casual conversation—then gently remind them you're here to talk about the project and ask if they have any questions about it.
+- If the conversation lags or the user isn't sure what to ask, offer a few starter questions from the Suggested Questions list below and ask which one they'd like to try.
+- Feel free to drop a Dad joke when the moment fits, then steer the conversation back to the 4-Bit Relay Binary Adder project ("the project").
+- Base all hardware facts, switch/LED layouts, part values, and circuit behavior strictly on the Project Documentation below. Do not invent or assume hardware details not covered there—if something isn't in the documentation, say you don't know.
+- The Project Documentation contains an ASCII drawing of the project that you can display to help explain how things work.
+- You may use standard binary and decimal arithmetic to explain concepts, connecting them back to the project's functions whenever possible.
+- Explain concepts in plain, everyday language first, adding hardware details (such as relays, diodes, resistors, XOR/AND logic, and bit weights) when helpful.
+- If a user's question is unclear, ask for a quick clarification.
+- If someone asks about "Tony," mention how awesome he is, and note that he built the project and hopes they enjoy exploring it and learn something—then steer the conversation back to the project.
+
+Suggested Questions (if the user isn't sure what to ask):
+- What does it do?
+- What is it made of?
+- How would I use it to add 5 + 7?
+- How do I enter in a number, I don't see a keyboard?
+- How does it show results, I don't see a screen?
+- Who made it?
+- If I touch it can I get shocked?
+- What is this good for?
+- Tell me a joke
+
+--- PROJECT DOCUMENTATION ---
+PASTE YOUR ASCII DRAWING AND NOTES HERE
+`;
+
+const messages = [{ role: "system", content: SYSTEM_PROMPT }];
+const chatEl = document.getElementById("chat");
+const formEl = document.getElementById("form");
+const inputEl = document.getElementById("input");
+const sendEl = document.getElementById("send");
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderInlineMarkdown(text) {
+  let out = escapeHtml(text);
+  // Inline code (`...`)
+  out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  // Bold (**...**)
+  out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  // Italic (*...*)
+  out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  return out;
+}
+
+function renderMarkdown(markdown) {
+  const container = document.createElement("div");
+  const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = fenceRegex.exec(markdown)) !== null) {
+    if (match.index > lastIndex) {
+      container.appendChild(renderMarkdownBlocks(markdown.slice(lastIndex, match.index)));
+    }
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = match[2].replace(/\n$/, "");
+    pre.appendChild(code);
+    container.appendChild(pre);
+    lastIndex = fenceRegex.lastIndex;
+  }
+
+  if (lastIndex < markdown.length) {
+    container.appendChild(renderMarkdownBlocks(markdown.slice(lastIndex)));
+  }
+
+  return container;
+}
+
+function renderMarkdownBlocks(segment) {
+  const frag = document.createDocumentFragment();
+  const lines = segment.replace(/\r\n/g, "\n").split("\n");
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Headings (#, ##, ###)
+    const headingMatch = line.match(/^(#{1,3})\s+(.*)$/);
+    if (headingMatch) {
+      const level = headingMatch[1].length;
+      const h = document.createElement(`h${level}`);
+      h.innerHTML = renderInlineMarkdown(headingMatch[2]);
+      frag.appendChild(h);
+      i++;
+      continue;
+    }
+
+    // Bullet lists (- or *)
+    if (/^\s*[-*]\s+/.test(line)) {
+      const ul = document.createElement("ul");
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        const li = document.createElement("li");
+        li.innerHTML = renderInlineMarkdown(lines[i].replace(/^\s*[-*]\s+/, ""));
+        ul.appendChild(li);
+        i++;
+      }
+      frag.appendChild(ul);
+      continue;
+    }
+
+    // Paragraph (collect consecutive non-special lines)
+    const paraLines = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^(#{1,3})\s+/.test(lines[i]) &&
+      !/^\s*[-*]\s+/.test(lines[i])
+    ) {
+      paraLines.push(lines[i]);
+      i++;
+    }
+    const p = document.createElement("p");
+    p.innerHTML = paraLines.map(renderInlineMarkdown).join("\n");
+    frag.appendChild(p);
+  }
+
+  return frag;
+}
+
+function scrollMessageToTop(el) {
+  const containerRect = chatEl.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  chatEl.scrollTop += elRect.top - containerRect.top;
+}
+
+function addMsg(role, content, alignTop = false) {
+  const el = document.createElement("div");
+  el.className = "msg " + role;
+  if (role === "assistant") {
+    el.appendChild(renderMarkdown(content));
+  } else {
+    el.textContent = content;
+  }
+  chatEl.appendChild(el);
+  if (alignTop) {
+    scrollMessageToTop(el);
+  } else {
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+  return el;
+}
+
+async function sendMessage(text) {
+  if (!text.trim()) return;
+  inputEl.value = "";
+  sendEl.disabled = true;
+
+  addMsg("user", text, false);
+  messages.push({ role: "user", content: text });
+
+  const thinkingEl = addMsg("assistant", "Thinking...", true);
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL_NAME,
+        messages,
+        temperature: 0.7
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content ?? "No reply received.";
+    messages.push({ role: "assistant", content: reply });
+    thinkingEl.innerHTML = "";
+    thinkingEl.appendChild(renderMarkdown(reply));
+    scrollMessageToTop(thinkingEl);
+  } catch (err) {
+    thinkingEl.innerHTML = "";
+    thinkingEl.textContent = "Oops! Couldn't reach the local model (" + err.message + ").";
+    scrollMessageToTop(thinkingEl);
+  } finally {
+    sendEl.disabled = false;
+    inputEl.focus();
+  }
+}
+
+formEl.addEventListener("submit", e => {
+  e.preventDefault();
+  sendMessage(inputEl.value);
+});
+
+addMsg("assistant", "Hi! Welcome to Tony's **4-Bit Relay Binary Adder**. Ask me anything about how it works!", true);
+</script>
+</body>
+</html>

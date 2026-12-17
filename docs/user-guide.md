@@ -1,6 +1,6 @@
 # 4-Bit Relay Binary Adder — User Manual
 
-Welcome to the **4-Bit Relay Binary Adder** (`v0.0.1`). Instead of hiding math inside microscopic silicon chips, this hardware computes real binary addition using **electromechanical relays** (`SR11-5V-200-2C-PH`), **flyback diodes** (`1N4003` / `1N4007`), **current-limiting resistors** (`470 Ω`), **LEDs**, **DIP switches**, and **gate groupings (`AND` and `XOR`)** that you can see, hear, and trace by hand.
+Welcome to the **4-Bit Relay Binary Adder**  Instead of hiding math inside microscopic silicon chips, this hardware computes real binary addition using **electromechanical relays** (`SR11-5V-200-2C-PH`), **diodes** (`1N4003` / `1N4007`), **current-limiting resistors** (`470 Ω`), **LEDs**, **DIP switches**, and **gate groupings (`AND` and `XOR`)**.
 
 ## Bit Naming & Worked Addition Examples
 
@@ -10,11 +10,10 @@ Always refer to switch and LED positions by their **place value** (`8s`, `4s`, `
 
 - **Reading direction:** Left-to-right is **MSB to LSB** (`8s` on the far left down to `1s` on the far right).
 - **Switch state:** `ON` = `1` (adds that bit's place value); `OFF` = `0` (adds `0`).
-- **Top bank (Number A):** 4-bit DIP switches with **Yellow** echo LEDs ordered left-to-right as **`8s, 4s, 2s, 1s`**.
-- **Bottom bank (Number B):** 4-bit DIP switches with **Green** echo LEDs ordered left-to-right as **`8s, 4s, 2s, 1s`**.
-- **Ripple carry (White LEDs):** Show carry bits moving from right (`1s`) toward left (`8s` / `16s`).
+- **Top (Number A):** 4-bit DIP switches with **Yellow** echo LEDs ordered left-to-right as **`8s, 4s, 2s, 1s`**.
+- **Bottom  (Number B):** 4-bit DIP switches with **Green** echo LEDs ordered left-to-right as **`8s, 4s, 2s, 1s`**.
+- **Carry (White LEDs):** Show carry bits moving from right (`1s`) toward left (`8s` / `16s`).
 - **Sum output (Red LEDs):** 5-bit array ordered left-to-right as **`16s, 8s, 4s, 2s, 1s`** (supports sums up to `30`).
-- **Formatting rule:** Write numbers and binary patterns in plain text, bold, or code blocks (for example, `1011` or **11**) rather than `$` LaTeX math.
 
 | Left-to-Right Slot | Role  | Place Value | Value When `ON` (`1`) | Value When `OFF` (`0`) |
 | :----------------- | :---- | :---------- | :-------------------- | :--------------------- |
@@ -88,16 +87,99 @@ You enter two **4-bit** numbers (each from `0` to `15`). Just like adding two si
 
 ---
 
-## Board Layout: Like Addition on Paper
+## Hardware Inventory & Physical Board Layout
 
-The board is arranged in **vertical columns** so you can read it the same way you write out an addition problem on paper, from right (`1s`) to left (`16s`):
+### ASCI Drawing
 
 ```text
-Place Value:        16       8       4       2       1
-                   (2^4)   (2^3)   (2^2)   (2^1)   (2^0)
-──────────────────────────────────────────────────────────
-Number A (Yellow):          [Y]     [Y]     [Y]     [Y]   (Top input echo)
-Number B (Green):           [G]     [G]     [G]     [G]   (Middle input echo)
-Carry-In (White):   [W]     [W]     [W]     [W]           (Ripple carry to the left)
-──────────────────────────────────────────────────────────
-Final Sum (Red):    [R]     [R]     [R]     [R]     [R]   (Bottom answer: 0–30)
+┌──────────────────────────────────────────────────┐                         
+│                                                  │                         
+│     8s         4s         2s         1s          │  (intermediate results)                       
+│                                                  │                         
+│    ┌w┐        ┌w┐        ┌w┐◄────────────────────┼───Carry - White LEDs    
+│    └─┘        └─┘        └─┘                     │                         
+│    ┌y┐        ┌y┐        ┌y┐        ┌y┐◄─────────┼───Number A - Yellow LEDs
+│    └─┘        └─┘        └─┘        └─┘          │                         
+│    ┌g┐        ┌g┐        ┌g┐        ┌g┐◄─────────┼───Number B - Green LEDs 
+│    └─┘        └─┘        └─┘        └─┘          │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐    ┌─────┐        │                         
+│  │     │    │     │    │     │    │     │        │   
+│  │Relay│    │Relay│    │Relay│    │Relay│        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  └─────┘    └─────┘    └─────┘    └─────┘        │                         
+│                                                  │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐    ┌─────┐        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  │Relay│    │Relay│    │Relay│    │Relay│        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  └─────┘    └─────┘    └─────┘    └─────┘        │                         
+│                                                  │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐    ┌─────┐        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  │Relay│    │Relay│    │Relay│    │Relay│        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  │     │    │     │    │     │    │     │        │                         
+│  └─────┘    └─────┘    └─────┘    └─────┘        │                         
+│                                                  │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐                   │                         
+│  │     │    │     │    │     │                   │                         
+│  │Relay│    │Relay│    │Relay│                   │                         
+│  │     │    │     │    │     │                   │                         
+│  │     │    │     │    │     │                   │                         
+│  └─────┘    └─────┘    └─────┘                   │                         
+│                                    8s 4s 2s 1s   │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐  on┌───────────┐  │                         
+│  │     │    │     │    │     │    │┌┐ ┌┐ ┌┐ ┌┐│◄─┼───Number A              
+│  │Relay│    │Relay│    │Relay│    │└┘ └┘ └┘ └┘│  │   Dip Switches          
+│  │     │    │     │    │     │ off└───────────┘  │   (input)               
+│  │     │    │     │    │     │                   │                         
+│  └─────┘    └─────┘    └─────┘                   │                         
+│                                                  │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐     8s 4s 2s 1s   │                         
+│  │     │    │     │    │     │  on┌───────────┐  │                         
+│  │Relay│    │Relay│    │Relay│    │┌┐ ┌┐ ┌┐ ┌┐│◄─┼───Number B              
+│  │     │    │     │    │     │    │└┘ └┘ └┘ └┘│  │   Dip Switches          
+│  │     │    │     │    │     │ off└───────────┘  │   (input)               
+│  └─────┘    └─────┘    └─────┘                   │                         
+│                                                  │                         
+│  ┌─────┐    ┌─────┐    ┌─────┐           ┌───┐◄──┼───Power Switch          
+│  │     │    │     │    │     │           │ on│   │                         
+│  │Relay│    │Relay│    │Relay│           │ ┌┐│   │                         
+│  │     │    │     │    │     │           │ └┘│   │                         
+│  │     │    │     │    │     │           │off│   │                         
+│  └─────┘    └─────┘    └─────┘           └───┘   │                         
+│  16s   8s   4s   2s   1s                         │                         
+│  ┌r┐  ┌r┐  ┌r┐  ┌r┐  ┌r┐◄────────────────────────┼───Sum of A+B            
+│  └─┘  └─┘  └─┘  └─┘  └─┘                  ┌─┐    │   (output)              
+│                                           │o│    │                         
+│                                         O │o│◄───┼───Power Supply          
+│                                           └─┘    │                         
+└──────────────────────────────────────────────────┘                         
+```
+
+### Board Overview
+
+- **Prototype board:** `100MM * 220MM` perfboard.
+- **Relay layout:** **24 electromechanical relays** (`SR11-5V-200-2C-PH`, `5V` coil, 2-pole changeover `2C` contacts) arranged in vertical columns like paper-and-pencil addition:
+  - **Three left columns:** 7 relays per column (`21` relays total).
+  - **Upper-right column:** 3 relays (`3` relays total).
+- **Gate architecture:** Relays are wired into `XOR` (sum) and `AND` (carry) gate groupings across bit columns rather than using a single relay for the whole board.
+
+### Complete Parts List (Exact Counts)
+
+| Component                       | Part / Spec                           | Count    | Physical Placement & Role                                                                                                             |
+| :------------------------------ | :------------------------------------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| **Electromechanical relays**    | `SR11-5V-200-2C-PH` (`5V` coil, `2C`) | **24**   | Three vertical columns of 7 on the left (`21`) + one vertical column of 3 on the upper right (`3`)                                    |
+| **Clear / white LEDs**          | Carry indicator LEDs                  | **3**    | Top edge of the board (ripple carry indicators)                                                                                       |
+| **Yellow LEDs**                 | Input echo LEDs                       | **4**    | Upper section across the board (echoes **Number A**, left-to-right `8s, 4s, 2s, 1s`)                                                  |
+| **Green LEDs**                  | Input echo LEDs                       | **4**    | Upper section below the yellow row (echoes **Number B**, left-to-right `8s, 4s, 2s, 1s`)                                              |
+| **Red LEDs**                    | Sum output LEDs                       | **4**    | Bottom edge of the board (displays the 4-bit sum output)                                                                              |
+| **Total LEDs**                  | All indicator lights combined         | **15**   | `3` clear/white + `4` yellow + `4` green + `4` red                                                                                    |
+| **4-position DIP switches**     | Red `ON DIP` banks (`1 2 3 4`)        | **2**    | Stacked vertically on the lower-right side (top bank = **Number A**, bottom bank = **Number B**, read left-to-right `8s, 4s, 2s, 1s`) |
+| **Small slide / toggle switch** | White-bodied switch                   | **1**    | Lower-right edge below the bottom DIP switch                                                                                          |
+| **Screw terminal block**        | Blue 2-position terminal              | **1**    | Bottom-right corner for external `5V` DC power input (`+` and `-`)                                                                    |
+| **Electrolytic capacitor**      | Black radial capacitor                | **1**    | Bottom-right corner next to the blue screw terminal block for power smoothing                                                         |
+| **Flyback diodes**              | `1N4003` / `1N4007`                   | Multiple | Mounted across relay coils to safely absorb inductive kickback when coils turn off                                                    |
+| **Current-limiting resistors**  | `470 Ω` axial resistors               | Multiple | Mounted along LED rows and indicator paths to limit current and protect LEDs                                                          |
