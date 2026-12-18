@@ -13,69 +13,93 @@
     width: 100%;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1b1f1c;
+    color: #f3f4f6;
   }
 
-  /* Full-screen classroom background */
-  .scene {
+  /* Stacked classroom layout: full-width top rail, full-width bottom chalkboard */
+  .layout {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr;
+    height: 100dvh;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .professor-rail {
     position: relative;
     width: 100%;
-    height: 100%;
-    background: #2b2623 url("bg.jpg") center center / cover no-repeat;
+    max-height: 280px;
+    background: #2b2623;
+    border-bottom: 5px solid #6b4c35;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
   }
 
-  /* Chalkboard overlay positioned over the center-right chalkboard area */
+  .professor-rail img {
+    width: min(100%, 960px);
+    height: auto;
+    max-height: 275px;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+  }
+
   .chalkboard {
-    position: absolute;
-    top: 13.5%;
-    left: 26%;
-    width: calc(68.5% - 10px);
-    height: 69%;
     display: flex;
     flex-direction: column;
-    background: rgba(34, 38, 35, 0.90);
-    border-radius: 6px;
-    padding: 16px 20px 14px;
-    color: #f3f4f6;
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    padding: 18px 22px 16px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.04), transparent 55%),
+      linear-gradient(180deg, #242b26 0%, #1d231f 100%);
   }
 
   #chat {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-right: 6px;
+    padding-right: 8px;
   }
 
-  /* Subtle dark scrollbar for the chalkboard */
-  #chat::-webkit-scrollbar { width: 6px; }
+  #chat::-webkit-scrollbar { width: 7px; }
   #chat::-webkit-scrollbar-track { background: transparent; }
   #chat::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.24);
     border-radius: 999px;
   }
 
   .msg {
-    max-width: 88%;
-    padding: 10px 14px;
+    max-width: min(88ch, 94%);
+    padding: 11px 15px;
     border-radius: 10px;
-    line-height: 1.45;
+    line-height: 1.48;
     word-wrap: break-word;
-    font-size: 0.96rem;
+    font-size: 0.98rem;
   }
 
   .msg.user {
     align-self: flex-end;
     white-space: pre-wrap;
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.15);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.24);
   }
 
   .msg.assistant {
     align-self: flex-start;
-    background: rgba(20, 24, 21, 0.65);
+    background: rgba(12, 16, 13, 0.62);
     color: #f9fafb;
     border: 1px solid rgba(255, 255, 255, 0.12);
   }
@@ -84,10 +108,7 @@
     margin: 0 0 8px;
     white-space: pre-wrap;
   }
-
-  .msg.assistant p:last-child {
-    margin-bottom: 0;
-  }
+  .msg.assistant p:last-child { margin-bottom: 0; }
 
   .msg.assistant h1,
   .msg.assistant h2,
@@ -96,28 +117,19 @@
     line-height: 1.25;
     color: #ffffff;
   }
-
   .msg.assistant h1:first-child,
   .msg.assistant h2:first-child,
-  .msg.assistant h3:first-child {
-    margin-top: 0;
-  }
+  .msg.assistant h3:first-child { margin-top: 0; }
 
   .msg.assistant ul {
     margin: 4px 0 8px;
     padding-left: 20px;
   }
-
-  .msg.assistant ul:last-child {
-    margin-bottom: 0;
-  }
-
-  .msg.assistant li {
-    margin: 3px 0;
-  }
+  .msg.assistant ul:last-child { margin-bottom: 0; }
+  .msg.assistant li { margin: 3px 0; }
 
   .msg.assistant code {
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 4px;
     padding: 1px 5px;
@@ -126,14 +138,14 @@
   }
 
   .msg.assistant pre {
-    background: rgba(0, 0, 0, 0.48);
+    background: rgba(0, 0, 0, 0.52);
     color: #e5e7eb;
     padding: 10px 12px;
     border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     overflow-x: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     line-height: 1.25;
     margin: 8px 0;
   }
@@ -145,23 +157,24 @@
     font-size: inherit;
   }
 
-  /* Input bar anchored at the bottom of the chalkboard */
   form {
+    flex: 0 0 auto;
     display: flex;
-    gap: 8px;
+    gap: 10px;
     margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    background: inherit;
   }
 
   input[type="text"] {
     flex: 1;
-    padding: 10px 14px;
+    padding: 11px 16px;
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 999px;
-    background: rgba(20, 24, 21, 0.85);
+    background: rgba(14, 18, 15, 0.9);
     color: #ffffff;
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     outline: none;
   }
 
@@ -172,10 +185,10 @@
   button[type="submit"] {
     background: rgba(255, 255, 255, 0.2);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.32);
     border-radius: 999px;
-    padding: 10px 20px;
-    font-size: 0.95rem;
+    padding: 11px 22px;
+    font-size: 0.98rem;
     cursor: pointer;
   }
 
@@ -188,30 +201,31 @@
     cursor: not-allowed;
   }
 
-  /* Mobile fallback so phones can still read and type comfortably */
-  @media (max-width: 720px) {
-    .chalkboard {
-      top: 6%;
-      left: 4%;
-      width: 92%;
-      height: 88%;
+  @media (max-height: 520px) {
+    .layout {
+      grid-template-rows: clamp(64px, 16vh, 100px) 1fr;
     }
   }
+  
 </style>
 </head>
 <body>
-  <div class="scene">
-    <div class="chalkboard">
+  <div class="layout">
+    <aside class="professor-rail" aria-label="Professor guide">
+      <img src="bg.jpg" alt="4-Bit Relay Binary Adder guide" />
+    </aside>
+
+    <main class="chalkboard">
       <div id="chat"></div>
       <form id="form">
         <input id="input" type="text" placeholder="Ask a question..." autocomplete="off" />
         <button id="send" type="submit">Send</button>
       </form>
-    </div>
+    </main>
   </div>
 
 <script>
-const API_URL = "/v1/chat/completions"; // Proxied by nginx to your local LLM
+const API_URL = "/v1/chat/completions";
 const MODEL_NAME = "local-model";
 const PROMPT_URL = "/system-prompt.md";
 const FALLBACK_SYSTEM_PROMPT = "You are a warm, approachable guide for the 4-Bit Relay Binary Adder project.";
@@ -247,11 +261,8 @@ function escapeHtml(str) {
 
 function renderInlineMarkdown(text) {
   let out = escapeHtml(text);
-  // Inline code (`...`)
   out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
-  // Bold (**...**)
   out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  // Italic (*...*)
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   return out;
 }
@@ -288,24 +299,17 @@ function renderMarkdownBlocks(segment) {
 
   while (i < lines.length) {
     const line = lines[i];
+    if (!line.trim()) { i++; continue; }
 
-    if (!line.trim()) {
-      i++;
-      continue;
-    }
-
-    // Headings (#, ##, ###)
     const headingMatch = line.match(/^(#{1,3})\s+(.*)$/);
     if (headingMatch) {
-      const level = headingMatch[1].length;
-      const h = document.createElement(`h${level}`);
+      const h = document.createElement(`h${headingMatch[1].length}`);
       h.innerHTML = renderInlineMarkdown(headingMatch[2]);
       frag.appendChild(h);
       i++;
       continue;
     }
 
-    // Bullet lists (- or *)
     if (/^\s*[-*]\s+/.test(line)) {
       const ul = document.createElement("ul");
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
@@ -318,7 +322,6 @@ function renderMarkdownBlocks(segment) {
       continue;
     }
 
-    // Paragraph (collect consecutive non-special lines)
     const paraLines = [];
     while (
       i < lines.length &&
@@ -368,7 +371,33 @@ async function sendMessage(text) {
   addMsg("user", text, false);
   messages.push({ role: "user", content: text });
 
-  const thinkingEl = addMsg("assistant", "Thinking...", true);
+  const replyEl = addMsg("assistant", "Thinking...", true);
+  let fullText = "";
+  let rafPending = false;
+  let anchoredTop = false;
+  let followStream = true;
+
+  const isNearBottom = () =>
+    chatEl.scrollHeight - chatEl.clientHeight - chatEl.scrollTop <= 48;
+
+  const onChatScroll = () => {
+    followStream = isNearBottom();
+  };
+  chatEl.addEventListener("scroll", onChatScroll, { passive: true });
+
+  const flushRender = () => {
+    rafPending = false;
+    replyEl.innerHTML = "";
+    replyEl.appendChild(renderMarkdown(fullText || "Thinking..."));
+    if (!anchoredTop && fullText) {
+      scrollMessageToTop(replyEl);
+      anchoredTop = true;
+      followStream = isNearBottom();
+    } else if (followStream) {
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+  };
+
   try {
     await promptReady;
     const res = await fetch(API_URL, {
@@ -377,21 +406,55 @@ async function sendMessage(text) {
       body: JSON.stringify({
         model: MODEL_NAME,
         messages,
-        temperature: 0.7
+        temperature: 0.7,
+        stream: true
       })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const reply = data.choices?.[0]?.message?.content ?? "No reply received.";
-    messages.push({ role: "assistant", content: reply });
-    thinkingEl.innerHTML = "";
-    thinkingEl.appendChild(renderMarkdown(reply));
-    scrollMessageToTop(thinkingEl);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") break;
+
+        try {
+          const parsed = JSON.parse(payload);
+          const delta = parsed.choices?.[0]?.delta?.content ?? "";
+          if (delta) {
+            fullText += delta;
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(flushRender);
+            }
+          }
+        } catch {
+          // Ignore partial SSE JSON frames
+        }
+      }
+    }
+
+    flushRender();
+    const finalReply = fullText || "No reply received.";
+    messages.push({ role: "assistant", content: finalReply });
   } catch (err) {
-    thinkingEl.innerHTML = "";
-    thinkingEl.textContent = "Oops! Couldn't reach the local model (" + err.message + ").";
-    scrollMessageToTop(thinkingEl);
+    replyEl.innerHTML = "";
+    replyEl.textContent = "Oops! Couldn't reach the local model (" + err.message + ").";
+    scrollMessageToTop(replyEl);
   } finally {
+    chatEl.removeEventListener("scroll", onChatScroll);
     sendEl.disabled = false;
     inputEl.focus();
   }
