@@ -230,11 +230,22 @@ const MODEL_NAME = "local-model";
 const PROMPT_URL = "/system-prompt.md";
 const FALLBACK_SYSTEM_PROMPT = "You are a warm, approachable guide for the 4-Bit Relay Binary Adder project.";
 
+// How many previous user/assistant exchanges to send along with each new question.
+// Set to 0 to treat every question as a one-off (best for caching).
+const MAX_PAIRS = 3;
+
 const messages = [{ role: "system", content: FALLBACK_SYSTEM_PROMPT }];
 const chatEl = document.getElementById("chat");
 const formEl = document.getElementById("form");
 const inputEl = document.getElementById("input");
 const sendEl = document.getElementById("send");
+
+// Always the system prompt, followed by only the most recent exchanges.
+// The last item in messages is the new user message.
+function buildRequestMessages() {
+  const history = messages.slice(1);
+  return [messages[0], ...history.slice(-(MAX_PAIRS * 2 + 1))];
+}
 
 async function loadSystemPrompt() {
   try {
@@ -405,7 +416,7 @@ async function sendMessage(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL_NAME,
-        messages,
+        messages: buildRequestMessages(),
         temperature: 0.7,
         stream: true
       })
@@ -447,9 +458,15 @@ async function sendMessage(text) {
     }
 
     flushRender();
-    const finalReply = fullText || "No reply received.";
-    messages.push({ role: "assistant", content: finalReply });
+    if (!fullText) {
+      messages.pop(); // drop the unanswered user message so history stays clean
+      replyEl.innerHTML = "";
+      replyEl.textContent = "No reply received. Please try again.";
+    } else {
+      messages.push({ role: "assistant", content: fullText });
+    }
   } catch (err) {
+    messages.pop(); // drop the unanswered user message so history stays clean
     replyEl.innerHTML = "";
     replyEl.textContent = "Oops! Couldn't reach the local model (" + err.message + ").";
     scrollMessageToTop(replyEl);
