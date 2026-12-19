@@ -207,7 +207,92 @@
     }
   }
   
+
+  /* Light chat pane */
+  html, body { background: #f4f1ea; }
+
+  .chalkboard {
+    background: #f4f1ea;
+  }
+
+  #chat::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .msg.user {
+    background: #dde8f5;
+    color: #1a1f2b;
+    border: 1px solid #bfd0e6;
+  }
+
+  .msg.assistant {
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #d9d4c7;
+  }
+
+  .msg.assistant h1,
+  .msg.assistant h2,
+  .msg.assistant h3 {
+    color: #111827;
+  }
+
+  .msg.assistant code {
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .msg.assistant pre {
+    background: #f1f5f9;
+    color: #1f2937;
+    border: 1px solid #d5dbe3;
+  }
+
+  form {
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  input[type="text"] {
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #b8b2a3;
+  }
+
+  input[type="text"]::placeholder {
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  button[type="submit"] {
+    background: #2f6f4f;
+    color: #ffffff;
+    border: 1px solid #285e43;
+  }
+
+  button[type="submit"]:hover:not(:disabled) {
+    background: #3a835f;
+  }
+  
+  /* Smaller chat text */
+  .msg {
+    font-size: 0.88rem;
+  }
+
+  /* Smaller LaTex stuff */
+  .msg.assistant pre {
+    font-size: 0.74rem;
+  }
+  /* Shorter image banner on phones (portrait) */
+  @media (max-width: 600px) {
+    .professor-rail {
+      max-height: 150px;
+    }
+    .professor-rail img {
+      max-height: 184px;
+    }
+  }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 </head>
 <body>
   <div class="layout">
@@ -271,14 +356,36 @@ function escapeHtml(str) {
 }
 
 function renderInlineMarkdown(text) {
-  let out = escapeHtml(text);
+  const stash = [];
+  const keep = (html) => { stash.push(html); return "\u0000" + (stash.length - 1) + "\u0000"; };
+  const tex = (src, display) => {
+    if (!window.katex) return null;
+    try { return katex.renderToString(src, { displayMode: display, throwOnError: false }); }
+    catch { return null; }
+  };
+  const swap = (re, display) => (s) => s.replace(re, (m, x) => {
+    const html = tex(x.trim(), display);
+    return html ? keep(html) : m;
+  });
+
+  let t = text;
+  t = swap(/\$\$([^\n]+?)\$\$/g, true)(t);
+  t = swap(/\\\[([^\n]+?)\\\]/g, true)(t);
+  t = swap(/\\\(([^\n]+?)\\\)/g, false)(t);
+  t = swap(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, false)(t);
+
+  let out = escapeHtml(t);
   out = out.replace(/`([^`\n]+)`/g, "<code>$1</code>");
   out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  out = out.replace(/\u0000(\d+)\u0000/g, (m, i) => stash[i]);
   return out;
 }
 
 function renderMarkdown(markdown) {
+  markdown = markdown
+    .replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => "$$" + x.replace(/\n/g, " ") + "$$")
+    .replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => "\\[" + x.replace(/\n/g, " ") + "\\]");
   const container = document.createElement("div");
   const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
   let lastIndex = 0;
